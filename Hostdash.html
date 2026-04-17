@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hostdash - Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="Hostdash.css">
+<script src="Hostdash.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <h1>Hostdash</h1>
+      <span>Mari Storm</span>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-label">Hoved</div>
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon">⌂</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('bookings')">
+        <span class="nav-icon">⊟</span> Bookinger
+        <span class="nav-badge" id="badge-bookings">6</span>
+      </div>
+      <div class="nav-item" onclick="showPage('calendar')">
+        <span class="nav-icon">▦</span> Kalender
+      </div>
+      <div class="nav-label">Økonomi</div>
+      <div class="nav-item" onclick="showPage('economy')">
+        <span class="nav-icon">◈</span> Økonomi
+      </div>
+      <div class="nav-label">Oppgaver</div>
+      <div class="nav-item" onclick="showPage('tasks')">
+        <span class="nav-icon">✓</span> Oppgaver
+        <span class="nav-badge" id="badge-tasks">3</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <h2 id="page-title">Dashboard</h2>
+      <button class="btn btn-primary" onclick="openNewBooking()">+ Ny booking</button>
+    </div>
+
+    <div class="content">
+
+      <!-- ===== DASHBOARD PAGE ===== -->
+      <div class="page active" id="page-dashboard">
+
+        <div class="stat-grid">
+          <div class="stat-card accent-green">
+            <div class="stat-label">Inntekt i mnd</div>
+            <div class="stat-value" id="stat-income">0</div>
+            <div class="stat-sub stat-up">▲ beregnes</div>
+          </div>
+          <div class="stat-card accent-orange">
+            <div class="stat-label">Kostnader</div>
+            <div class="stat-value" id="stat-costs">0</div>
+            <div class="stat-sub">Vask + provisjon</div>
+          </div>
+          <div class="stat-card accent-blue">
+            <div class="stat-label">Netto fortjeneste</div>
+            <div class="stat-value" id="stat-net">0</div>
+            <div class="stat-sub">Etter alle utgifter</div>
+          </div>
+          <div class="stat-card accent-gold">
+            <div class="stat-label">Aktive bookinger</div>
+            <div class="stat-value" id="stat-count">0</div>
+            <div class="stat-sub" id="stat-unpaid-label">Ubetalt: 0</div>
+          </div>
+        </div>
+
+        <h3 style="font-family:'DM Serif Display',serif;font-weight:400;font-size:15px;color:var(--ink2);margin-bottom:12px;letter-spacing:-0.1px;">Kommende innsjekk</h3>
+        <div class="upcoming-strip" id="upcoming-strip">
+          <div style="color:var(--ink3);font-size:13px;padding:14px 0;">Ingen kommende bookinger ennå.</div>
+        </div>
+
+        <div class="grid-3 mt20">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Siste bookinger</div>
+              <button class="btn btn-ghost btn-sm" onclick="showPage('bookings')">Se alle →</button>
+            </div>
+            <div class="card-body">
+              <table class="data-table" id="dash-booking-table">
+                <thead>
+                  <tr>
+                    <th>Gjest</th>
+                    <th>Inn</th>
+                    <th>Ut</th>
+                    <th>Status</th>
+                    <th>Netto</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-booking-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Denne måneden</div>
+            </div>
+            <div class="month-breakdown" id="month-breakdown"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== BOOKINGS PAGE ===== -->
+      <div class="page" id="page-bookings">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Alle bookinger</div>
+            <button class="btn btn-primary btn-sm" onclick="openNewBooking()">+ Ny</button>
+          </div>
+          <div class="card-body">
+            <table class="data-table" id="bookings-table">
+              <thead>
+                <tr>
+                  <th>Gjest</th>
+                  <th>Plattform</th>
+                  <th>Innsjekk</th>
+                  <th>Utsjekk</th>
+                  <th>Gjester</th>
+                  <th>Betalt</th>
+                  <th>Netto</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CALENDAR PAGE ===== -->
+      <div class="page" id="page-calendar">
+        <div class="grid-2">
+          <div class="card">
+            <div class="calendar-wrap">
+              <div class="cal-header">
+                <div class="cal-month-title" id="cal-month-title">April 2026</div>
+                <div class="cal-nav">
+                  <div class="cal-nav-btn" onclick="calNav(-1)">‹</div>
+                  <div class="cal-nav-btn" onclick="calNav(1)">›</div>
+                </div>
+              </div>
+              <div class="cal-grid-wrap">
+                <div class="cal-weekdays">
+                  <div class="cal-weekday">Ma</div>
+                  <div class="cal-weekday">Ti</div>
+                  <div class="cal-weekday">On</div>
+                  <div class="cal-weekday">To</div>
+                  <div class="cal-weekday">Fr</div>
+                  <div class="cal-weekday">Lø</div>
+                  <div class="cal-weekday">Sø</div>
+                </div>
+                <div class="cal-days" id="cal-days"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Hendelser denne måneden</div></div>
+            <div class="card-body">
+              <div id="cal-event-list" style="padding:0"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--ink2);">
+          <strong style="font-size:11px;letter-spacing:0.5px;text-transform:uppercase;color:var(--ink3);margin-right:4px;">Fargekoder:</strong>
+          <span><span class="badge badge-green" style="font-size:10px;">Opphold</span></span>
+          <span><span class="badge badge-blue" style="font-size:10px;">Vask</span></span>
+          <span><span class="badge badge-gold" style="font-size:10px;">Betaling</span></span>
+          <span><span class="badge badge-orange" style="font-size:10px;">Vedlikehold</span></span>
+        </div>
+      </div>
+
+      <!-- ===== ECONOMY PAGE ===== -->
+      <div class="page" id="page-economy">
+
+        <div class="stat-grid">
+          <div class="stat-card accent-green">
+            <div class="stat-label">Total inntekt</div>
+            <div class="stat-value" id="econ-total-income">0</div>
+            <div class="stat-sub">Alle bookinger</div>
+          </div>
+          <div class="stat-card accent-orange">
+            <div class="stat-label">Total provisjon</div>
+            <div class="stat-value" id="econ-total-comm">0</div>
+            <div class="stat-sub">Til plattform</div>
+          </div>
+          <div class="stat-card accent-blue">
+            <div class="stat-label">Vask totalt</div>
+            <div class="stat-value" id="econ-total-clean">0</div>
+            <div class="stat-sub">Alle oppdrag</div>
+          </div>
+          <div class="stat-card accent-gold">
+            <div class="stat-label">Netto totalt</div>
+            <div class="stat-value" id="econ-total-net">0</div>
+            <div class="stat-sub stat-up">Etter kostnader</div>
+          </div>
+        </div>
+
+        <div class="grid-2 mt20">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Månedlig oversikt</div>
+            </div>
+            <div class="econ-chart">
+              <div class="econ-bars" id="econ-bars"></div>
+              <div class="econ-labels" id="econ-bar-labels"></div>
+            </div>
+            <div class="econ-legend">
+              <div class="econ-legend-item"><div class="econ-legend-dot" style="background:var(--accent)"></div>Inntekt</div>
+              <div class="econ-legend-item"><div class="econ-legend-dot" style="background:var(--accent2)"></div>Kostnader</div>
+              <div class="econ-legend-item"><div class="econ-legend-dot" style="background:var(--blue)"></div>Netto</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Per booking</div></div>
+            <div class="card-body">
+              <table class="data-table" id="econ-table">
+                <thead>
+                  <tr>
+                    <th>Gjest</th>
+                    <th>Inntekt</th>
+                    <th>Prov.</th>
+                    <th>Vask</th>
+                    <th>Netto</th>
+                    <th>Betalt</th>
+                  </tr>
+                </thead>
+                <tbody id="econ-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt20">
+          <div class="card-header"><div class="card-title">Ubetalt oversikt</div></div>
+          <div class="card-body">
+            <table class="data-table" id="unpaid-table">
+              <thead>
+                <tr><th>Gjest</th><th>Inn</th><th>Ut</th><th>Beløp</th><th>Plattform</th><th>Handling</th></tr>
+              </thead>
+              <tbody id="unpaid-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== TASKS PAGE ===== -->
+      <div class="page" id="page-tasks">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Aktive oppgaver</div>
+              <span class="badge badge-orange" id="tasks-count-badge">0</span>
+            </div>
+            <div class="task-list" id="tasks-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Fullførte oppgaver</div></div>
+            <div class="task-list" id="tasks-done-list"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="booking-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Ny booking</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title">Gjestinformasjon</div>
+
+        <div class="form-group">
+          <label class="form-label">Plattform</label>
+          <select class="form-select" id="f-platform">
+            <option value="Airbnb">Airbnb</option>
+            <option value="Booking.com">Booking.com</option>
+            <option value="Direkte">Direkte</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Antall gjester</label>
+          <input type="number" class="form-input" id="f-guests" min="1" value="2">
+        </div>
+        <div class="form-group span2">
+          <label class="form-label">Navn på hovedgjest</label>
+          <input type="text" class="form-input" id="f-name" placeholder="Fornavn Etternavn">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Telefon</label>
+          <input type="tel" class="form-input" id="f-phone" placeholder="+47 000 00 000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">E-post</label>
+          <input type="email" class="form-input" id="f-email" placeholder="gjest@epost.no">
+        </div>
+
+        <div class="form-divider"></div>
+        <div class="form-section-title">Datoer</div>
+
+        <div class="form-group">
+          <label class="form-label">Innsjekk</label>
+          <input type="date" class="form-input" id="f-checkin">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Utsjekk</label>
+          <input type="date" class="form-input" id="f-checkout">
+        </div>
+
+        <div class="form-divider"></div>
+        <div class="form-section-title">Økonomi</div>
+
+        <div class="form-group">
+          <label class="form-label">Pris (kr)</label>
+          <input type="number" class="form-input" id="f-price" min="0" value="0" oninput="updateCalc()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rengjøring (kr)</label>
+          <input type="number" class="form-input" id="f-clean" min="0" value="500" oninput="updateCalc()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Provisjon %</label>
+          <input type="number" class="form-input" id="f-commission" min="0" max="100" value="15" oninput="updateCalc()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Betalt?</label>
+          <select class="form-select" id="f-paid">
+            <option value="nei">Nei — ikke betalt</option>
+            <option value="ja">Ja — betalt</option>
+            <option value="depositum">Depositum mottatt</option>
+          </select>
+        </div>
+
+        <div class="calc-row" id="calc-row">
+          <div class="calc-item">
+            <div class="calc-item-label">Inntekt</div>
+            <div class="calc-item-value" id="calc-income">kr 0</div>
+          </div>
+          <div class="calc-item">
+            <div class="calc-item-label">Provisjon</div>
+            <div class="calc-item-value neg" id="calc-comm">– kr 0</div>
+          </div>
+          <div class="calc-item">
+            <div class="calc-item-label">Vask</div>
+            <div class="calc-item-value neg" id="calc-clean">– kr 0</div>
+          </div>
+          <div class="calc-item">
+            <div class="calc-item-label">Netto</div>
+            <div class="calc-item-value net" id="calc-net">kr 0</div>
+          </div>
+        </div>
+
+        <div class="form-divider"></div>
+        <div class="form-section-title">Notater</div>
+
+        <div class="form-group span2">
+          <label class="form-label">Notater om bookingen</label>
+          <textarea class="form-textarea" id="f-notes" placeholder="Spesielle ønsker, hvem hjelper med vask, betaling til venn..."></textarea>
+        </div>
+
+        <div class="auto-events" id="auto-events-preview">
+          <div class="auto-events-title">✦ Automatiske hendelser som opprettes</div>
+          <div class="auto-event-list" id="auto-event-list"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Avbryt</button>
+      <button class="btn btn-primary" onclick="saveBooking()">Lagre booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="detail-panel">
+  <div class="detail-header">
+    <div>
+      <div id="dp-name" style="font-family:'DM Serif Display',serif;font-size:18px;font-weight:400;"></div>
+      <div id="dp-dates" style="font-size:12px;color:var(--ink3);margin-top:3px;font-family:'DM Mono',monospace;"></div>
+    </div>
+    <button class="detail-close" onclick="closeDetailPanel()">✕</button>
+  </div>
+  <div class="detail-body" id="detail-body"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toast-container"></div>
+
+</body>
+</html>
